@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For You</title>
+
+  <!-- Google Fonts: Syne & Plus Jakarta Sans (Matching Wrapped Aesthetic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       TYPOGRAPHY & DARK-MODE WRAPPED DESIGN SYSTEM
+       ========================================================================== */
+    :root {
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --spotify-green: #1ed760;
+      --electric-blue: #38bdf8;
+      --indigo-glow: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #09090b;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100vw;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.03em;
+    }
+
+    /* Dynamic Shell Background Themes */
+    .app-shell {
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      background: radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.22) 0%, rgba(30, 58, 138, 0.28) 42%, #09090b 90%);
+    }
+
+    .app-shell.countdown-mode {
+      background: radial-gradient(circle at 80% 18%, rgba(30, 215, 96, 0.24) 0%, rgba(88, 28, 135, 0.32) 46%, #09090b 92%);
+    }
+
+    /* Floating Ambient Gradient Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(75px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(24px, -26px) scale(1.07); }
+      100% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-pill {
+      background: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Animated Audio Wave Bars when Sound is Playing */
+    .wave-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 99px;
+      background-color: #38bdf8;
+      transition: height 0.2s ease, background-color 0.3s ease;
+    }
+
+    .sound-active .wave-bar {
+      background-color: #1ed760;
+      animation: soundWave 0.85s ease-in-out infinite alternate;
+    }
+
+    .sound-active .wave-bar:nth-child(2) { animation-delay: 0.18s; }
+    .sound-active .wave-bar:nth-child(3) { animation-delay: 0.36s; }
+    .sound-active .wave-bar:nth-child(4) { animation-delay: 0.12s; }
+
+    @keyframes soundWave {
+      0% { height: 4px; }
+      100% { height: 15px; }
+    }
+
+    /* Smooth Page Transitions */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page-view.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tabular Numerals for Zero-Jitter Countdown Timer */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shimmering Border for Countdown Cards */
+    .countdown-box {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body class="app-shell text-white antialiased selection:bg-sky-400/30 selection:text-sky-200">
+
+  <!-- ==========================================================================
+       AUDIO ELEMENT: PLUG YOUR SONG FILE OR MP3 URL RIGHT HERE
+       ========================================================================== -->
+  <!-- [CUSTOMIZE: PASTE YOUR AUDIO FILE PATH OR MP3 URL IN THE src ATTRIBUTE BELOW] -->
+  <audio id="bg-audio" loop preload="auto" src="serenade.mp3"></audio>
+
+  <!-- Ambient Background Glow Orbs -->
+  <div class="ambient-orb w-72 h-72 bg-sky-500 -top-16 -left-16"></div>
+  <div class="ambient-orb w-80 h-80 bg-indigo-600 bottom-8 -right-20" style="animation-delay: -5s;"></div>
+
+  <!-- Optional Subtle Toast Notification if Audio Src Isn't Added Yet -->
+  <div id="audio-toast" class="hidden fixed top-20 right-4 z-50 max-w-xs glass-pill rounded-2xl px-4 py-3 text-xs text-amber-200 border border-amber-400/40 shadow-xl transition-opacity duration-300">
+    <p class="font-bold text-amber-300 mb-0.5">No song attached yet</p>
+    <p class="text-white/85 leading-relaxed">Add your MP3 file path or link in <code class="text-sky-300">&lt;audio id="bg-audio" src="..."&gt;</code> to play music.</p>
+  </div>
+
+  <!-- ==========================================================================
+       PERSISTENT TOP BAR (ACCESSIBLE ACROSS BOTH PAGES)
+       ========================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 pt-4 pb-3 flex items-center justify-between pointer-events-none">
+    <!-- Left Slot: Empty on Page 1, Shows "← Back to Letter" on Page 2 -->
+    <div class="pointer-events-auto">
+      <button
+        id="back-to-letter-btn"
+        type="button"
+        onclick="switchPage('letter')"
+        class="hidden glass-pill hover:bg-white/15 active:scale-95 text-white/90 hover:text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition flex items-center gap-2"
+      >
+        <span>←</span>
+        <span>Back to Letter</span>
+      </button>
+    </div>
+
+    <!-- Top-Right Floating Pill Button: Play Sound / Pause Sound -->
+    <div class="pointer-events-auto ml-auto">
+      <button
+        id="sound-toggle-btn"
+        type="button"
+        onclick="toggleSound()"
+        aria-pressed="false"
+        class="glass-pill hover:bg-white/15 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full transition flex items-center gap-2.5 border border-white/20"
+      >
+        <!-- Speaker Icon -->
+        <svg id="sound-icon" class="w-4 h-4 text-sky-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path id="sound-waves-svg" stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+
+        <span id="sound-label">Play Sound</span>
+
+        <!-- Subtle Equalizer Wave Indicator -->
+        <span class="flex items-end gap-[2px] h-3.5 ml-0.5" aria-hidden="true">
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+          <span class="wave-bar"></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================== -->
+  <main class="relative z-10 min-h-[100dvh] w-full max-w-2xl mx-auto px-4 sm:px-6 pt-20 pb-10 flex flex-col justify-center">
+
+    <!-- ========================================================================
+         PAGE 1: DIGITAL LETTER VIEW
+         ======================================================================== -->
+    <section id="page-letter" class="page-view active flex-col items-center w-full my-auto space-y-6">
+      <!-- Subtle Top Tag -->
+      <div class="text-center space-y-1">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-300 text-[11px] font-extrabold uppercase tracking-widest">
+          ✦ A Note For You
+        </span>
+      </div>
+
+      <!-- Glassmorphic Letter Reading Card (Exact Verbatim Text) -->
+      <article class="glass-card w-full rounded-[28px] p-6 sm:p-9 border border-white/15 relative overflow-hidden">
+        <!-- Subtle Top Accent Glow Line -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 via-indigo-400 to-[#1ed760] opacity-80"></div>
+
+        <div class="space-y-4 text-[15px] sm:text-base text-white/95 leading-[1.78] font-normal">
+          <p class="font-display text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            Dear Tara,
+          </p>
+
+          <p>
+            I know how much losing close friend hurts, and I'm really sorry you're going through this right now. When you deeply care about someone, having a friendship end feels heavy, especially on top of everything else you're already dealing with.
+          </p>
+
+          <p>
+            Please don't carry guilt over it. From what I saw, you were just being real with someone you trusted opening up about what you're carrying doesn't make you a burden. You shouldn't have to hide your feelings or pretend everything is fine just to keep people around.
+          </p>
+
+          <p>
+            Take things one day at a time, and remember that you don't have to carry all of this by yourself. I'm here for you always, to make you feel better, we'll sort this out together like always, I'll spend the rest of the day after work with you, but for now hold onto this. I'd love to take your mind off this, so I'm hoping we can play roblox when you're back, spending time with you in game would help and if there is anything you need I'll do it for you.
+          </p>
+
+          <p>
+            Take care of yourself darling, get some rest if you can. I care so much for you and I'm going to make you feel better, by the days end. Clem won't be too happy seeing you sad while I'm around you, so I'm not going to let that happen. Te amo mas mi princess.
+          </p>
+
+          <div class="pt-4 mt-2 border-t border-white/12">
+            <p class="text-white/85 font-medium">Much love,</p>
+            <p class="font-display text-lg sm:text-xl font-extrabold text-sky-300 mt-0.5">
+              Your Jordi 💙
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Next Page Button -->
+      <div class="w-full pt-1">
+        <button
+          type="button"
+          onclick="switchPage('countdown')"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 active:scale-[0.98] text-zinc-950 font-extrabold text-base tracking-wide shadow-[0_0_32px_rgba(56,189,248,0.35)] transition flex items-center justify-center gap-2"
+        >
+          <span>Next Page</span>
+          <span class="text-lg leading-none">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         PAGE 2: NEW YEAR 2027 COUNTDOWN VIEW
+         ======================================================================== -->
+    <section id="page-countdown" class="page-view flex-col items-center text-center w-full my-auto space-y-7">
+      <!-- Header -->
+      <div class="space-y-2.5 max-w-lg mx-auto">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#1ed760]/15 border border-[#1ed760]/35 text-[#1ed760] text-[11px] font-extrabold uppercase tracking-widest">
+          ✦ Fresh Chapter Ahead
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white leading-tight">
+          Your next <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#1ed760] via-emerald-300 to-sky-300">special day</span> is coming.
+        </h1>
+        <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
+          Counting down every second to January 1, 2027 — a brand new year together, Tara.
+        </p>
+      </div>
+
+      <!-- 4-Card Live Countdown Grid -->
+      <div id="countdown-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full">
+        <!-- Days -->
+        <div class="countdown-box rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center">
+          <span id="cd-days" class="font-display tabular-nums text-4xl sm:text-5xl font-extrabold text-white">00</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-sky-300 mt-2">Days</span>
+        </div>
+
+        <!-- Hours -->
+        <div class="countdown-box rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center">
+          <span id="cd-hours" class="font-display tabular-nums text-4xl sm:text-5xl font-extrabold text-white">00</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-indigo-300 mt-2">Hours</span>
+        </div>
+
+        <!-- Minutes -->
+        <div class="countdown-box rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center">
+          <span id="cd-minutes" class="font-display tabular-nums text-4xl sm:text-5xl font-extrabold text-white">00</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-purple-300 mt-2">Minutes</span>
+        </div>
+
+        <!-- Seconds -->
+        <div class="countdown-box rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center border border-[#1ed760]/35">
+          <span id="cd-seconds" class="font-display tabular-nums text-4xl sm:text-5xl font-extrabold text-[#1ed760]">00</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-300 mt-2">Seconds</span>
+        </div>
+      </div>
+
+      <!-- Celebratory State Banner (Shown Automatically at Jan 1, 2027 00:00:00) -->
+      <div id="celebration-banner" class="hidden glass-card rounded-3xl p-6 border border-[#1ed760]/50 bg-emerald-950/40 w-full space-y-2">
+        <p class="text-2xl">🎆✨🥂</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#1ed760]">
+          Happy New Year 2027, Tara!
+        </h2>
+        <p class="text-sm text-white/90">
+          Here’s to a brighter, happier year together. Much love always, Jordi 💙
+        </p>
+      </div>
+
+      <!-- Footer Reassurance Card -->
+      <div class="glass-card rounded-2xl px-5 py-4 w-full max-w-md mx-auto">
+        <p class="text-xs sm:text-sm text-white/85 font-medium">
+          January 1, 2027 • 00:00:00 — No matter what, I’m right here with you 💙
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: AUDIO PLAYER, SMOOTH PAGE SWITCHER & LIVE 2027 COUNTDOWN
+       ========================================================================== -->
+  <script>
+    const audioEl = document.getElementById('bg-audio');
+    const soundBtn = document.getElementById('sound-toggle-btn');
+    const soundLabel = document.getElementById('sound-label');
+    const soundIcon = document.getElementById('sound-icon');
+    const audioToast = document.getElementById('audio-toast');
+
+    const pageLetter = document.getElementById('page-letter');
+    const pageCountdown = document.getElementById('page-countdown');
+    const backToLetterBtn = document.getElementById('back-to-letter-btn');
+    const bodyEl = document.body;
+
+    let isPlaying = false;
+    let toastTimeout = null;
+
+    /**
+     * Toggle background song playback ("Play Sound" <-> "Pause Sound")
+     * Audio continues seamlessly across page transitions.
+     */
+    function toggleSound() {
+      const currentSrc = audioEl.getAttribute('src');
+
+      // Helpful notice if the user hasn't plugged their audio URL/file into src yet
+      if (!currentSrc || currentSrc.trim() === '') {
+        showAudioToast();
+        return;
+      }
+
+      if (audioEl.paused) {
+        audioEl.play()
+          .then(() => {
+            setSoundUI(true);
+          })
+          .catch((err) => {
+            console.error('Audio playback error:', err);
+            showAudioToast();
+          });
+      } else {
+        audioEl.pause();
+        setSoundUI(false);
+      }
+    }
+
+    function setSoundUI(playing) {
+      isPlaying = playing;
+      soundBtn.setAttribute('aria-pressed', String(playing));
+
+      if (playing) {
+        soundLabel.textContent = 'Pause Sound';
+        soundBtn.classList.add('sound-active', 'border-[#1ed760]/60');
+        soundIcon.classList.remove('text-sky-400');
+        soundIcon.classList.add('text-[#1ed760]');
+      } else {
+        soundLabel.textContent = 'Play Sound';
+        soundBtn.classList.remove('sound-active', 'border-[#1ed760]/60');
+        soundIcon.classList.add('text-sky-400');
+        soundIcon.classList.remove('text-[#1ed760]');
+      }
+    }
+
+    function showAudioToast() {
+      audioToast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        audioToast.classList.add('hidden');
+      }, 4500);
+    }
+
+    /**
+     * Switch cleanly between Page 1 (Letter) and Page 2 (Countdown)
+     */
+    function switchPage(target) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (target === 'countdown') {
+        pageLetter.classList.remove('active');
+        setTimeout(() => {
+          pageCountdown.classList.add('active');
+        }, 40);
+        backToLetterBtn.classList.remove('hidden');
+        bodyEl.classList.add('countdown-mode');
+      } else {
+        pageCountdown.classList.remove('active');
+        setTimeout(() => {
+          pageLetter.classList.add('active');
+        }, 40);
+        backToLetterBtn.classList.add('hidden');
+        bodyEl.classList.remove('countdown-mode');
+      }
+    }
+
+    /**
+     * Real-Time Live Countdown to January 1, 2027 (00:00:00 Local Time)
+     */
+    const targetDate = new Date('2027-01-01T00:00:00').getTime();
+    const daysEl = document.getElementById('cd-days');
+    const hoursEl = document.getElementById('cd-hours');
+    const minutesEl = document.getElementById('cd-minutes');
+    const secondsEl = document.getElementById('cd-seconds');
+    const celebrationBanner = document.getElementById('celebration-banner');
+
+    function padZero(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        daysEl.textContent = '00';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        celebrationBanner.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      daysEl.textContent = padZero(days);
+      hoursEl.textContent = padZero(hours);
+      minutesEl.textContent = padZero(minutes);
+      secondsEl.textContent = padZero(seconds);
+    }
+
+    window.onload = function () {
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    };
+  </script>
+</body>
+</html>
